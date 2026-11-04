@@ -22,6 +22,7 @@ import { createLocalMedia } from "../src/profile/adapters/media.js";
 import { createOpenRouterInsights } from "../src/profile/adapters/openrouter-insights.js";
 import { createSocaiCollector, createSocaiRunJson } from "../src/profile/adapters/socai-collector.js";
 import { withYtdlpFallback } from "../src/profile/adapters/ytdlp-fallback.js";
+import { collectProject } from "../src/higgsfield.js";
 
 const HELP = `jev-social — Jev-directed social research through socai CLI
 
@@ -43,6 +44,7 @@ Usage:
   jev-social radar [--max 40] [--no-jev]          Story radar: RSS news, cast match, Jev scoring
   jev-social brief [--social] [--notify]          Morning brief: matches, radar, trends [--q "a,b"]
   jev-social shop collect --niche <slug>          TikTok Shop watch [--dry-run]: searches, product anchors, day file
+  jev-social higgsfield <project-url>             Public Higgsfield project: prompts, refs, one PNG per asset [--types video,image] [--sim 0.8] [--film] [--study dir] [--out dir]
 
 Search options:
   --platform <auto|instagram|tiktok|linkedin>  Platform hint (default: auto)
@@ -162,6 +164,19 @@ try {
     });
     for (const note of result.notes) console.error(note);
     console.log(`${result.processed} videos analysed, ${result.classified} re-classified with transcripts`);
+  } else if (command === "higgsfield") {
+    const flags = parseArgs(rest);
+    if (!flags._[0]) throw new Error("Usage: jev-social higgsfield <project-url> [--types video,image] [--sim 0.8] [--film] [--study dir] [--out dir]");
+    const result = await collectProject(flags._[0], {
+      out: flags.out && path.resolve(flags.out),
+      types: (flags.types ?? "video,image").split(","),
+      film: Boolean(flags.film),
+      study: flags.study && path.resolve(flags.study),
+      sim: flags.sim ? validateRange("--sim", Number(flags.sim), 0.3, 1) : undefined,
+      log: (line) => console.error(line),
+    });
+    for (const error of result.errors) console.error(error);
+    console.log(JSON.stringify({ ...result, errors: result.errors.length }, null, 2));
   } else if (command === "discover") {
     const flags = parseArgs(rest);
     const deps = await profileDeps();
@@ -426,6 +441,7 @@ function parseArgs(args) {
     ["--social", "social"],
     ["--notify", "notify"],
     ["--print-telegram", "printTelegram"],
+    ["--film", "film"],
   ]);
   const valueFlags = new Map([
     ["--platform", "platform"],
@@ -444,6 +460,10 @@ function parseArgs(args) {
     ["--max", "max"],
     ["--cap", "cap"],
     ["--q", "q"],
+    ["--types", "types"],
+    ["--sim", "sim"],
+    ["--study", "study"],
+    ["--out", "out"],
   ]);
   for (let index = 0; index < args.length; index += 1) {
     const token = args[index];
