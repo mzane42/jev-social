@@ -1,0 +1,56 @@
+{
+  "runAt": "2026-12-10T08:00:00.000Z",
+  "partial": false,
+  "errors": [],
+  "accounts": [
+    {
+      "handle": "monsieurbonplan9",
+      "uploaderId": "7254480216084612123",
+      "medianViews30d": 700,
+      "posts30d": 7,
+      "outliers": [
+        {
+          "id": "7715000000000000001",
+          "url": "https://www.tiktok.com/@monsieurbonplan9/photo/7715000000000000001",
+          "type": "carrousel",
+          "createdAt": "2026-12-07T08:00:00.000Z",
+          "views": 48900,
+          "ratio": 69.9,
+          "likes": 973,
+          "saves": 351,
+          "comments": 16,
+          "isAd": false,
+          "caption": "#TikTokShopBlackFriday",
+          "product": {
+            "productId": "1729524993543673884",
+            "title": "Niklok Projecteur Portable",
+            "price": null
+          },
+          "media": [
+            "<home>/etudes/monsieurbonplan9/slides/7715000000000000001/01.jpg",
+            "<home>/etudes/monsieurbonplan9/slides/7715000000000000001/02.jpg"
+          ]
+        },
+        {
+          "id": "7715000000000000002",
+          "url": "https://www.tiktok.com/@monsieurbonplan9/video/7715000000000000002",
+          "type": "video",
+          "createdAt": "2026-12-06T08:00:00.000Z",
+          "views": 2500,
+          "ratio": 3.6,
+          "likes": 12,
+          "saves": 3,
+          "comments": 0,
+          "isAd": true,
+          "caption": "",
+          "product": null,
+          "media": [
+            "<home>/etudes/monsieurbonplan9/frames/7715000000000000002/cover.jpg",
+            "<home>/etudes/monsieurbonplan9/frames/7715000000000000002/01.jpg",
+            "<home>/etudes/monsieurbonplan9/frames/7715000000000000002/02.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}

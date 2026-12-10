@@ -210,6 +210,7 @@ test("the npm tarball has one reviewed file set and no bundled dependencies", ()
     "src/server.js",
     "src/shop-guard.js",
     "src/shop-store.js",
+    "src/shop-watch.js",
     "src/shop.js",
     "src/socai.js",
   ]);

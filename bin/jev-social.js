@@ -44,6 +44,7 @@ Usage:
   jev-social radar [--max 40] [--no-jev]          Story radar: RSS news, cast match, Jev scoring
   jev-social brief [--social] [--notify]          Morning brief: matches, radar, trends [--q "a,b"]
   jev-social shop collect --niche <slug>          TikTok Shop watch [--dry-run]: searches, product anchors, day file
+  jev-social shop watch --accounts a,b            Competitor posts at 3x the account median [--days 7] [--top 5]: day file + slides
   jev-social higgsfield <project-url>             Public Higgsfield project: prompts, refs, one PNG per asset [--types video,image] [--sim 0.8] [--film] [--study dir] [--out dir]
 
 Search options:
@@ -267,9 +268,25 @@ try {
   } else if (command === "shop") {
     const sub = rest[0];
     const flags = parseArgs(rest.slice(1));
-    const niche = flags.niche ? validateNiche(flags.niche) : null;
+    const niche = flags.niche ? validateNiche(flags.niche) : sub === "watch" ? "tiktok-shop-fr" : null;
     const deck = niche ? JSON.parse(await readFile(new URL(`../niches/${niche}.json`, import.meta.url), "utf8")) : null;
-    if (sub !== "collect" || !niche) {
+    if (sub === "watch") {
+      // Competitor watch for veille-stock: yt-dlp only, no socai, no database.
+      const { validateHandle, watchShop } = await import("../src/shop-watch.js");
+      const accounts = (flags.accounts ? String(flags.accounts).split(",") : deck.shop?.watch ?? []).map(validateHandle);
+      if (!accounts.length) throw new Error("Usage: jev-social shop watch --accounts a,b [--days 7] [--top 5] (or key shop.watch of niches/tiktok-shop-fr.json)");
+      const { file, day } = await watchShop({
+        accounts,
+        days: validateRange("--days", Number(flags.days ?? 7), 2, 30),
+        top: validateRange("--top", Number(flags.top ?? 5), 1, 20),
+        home: process.env.JEV_SOCIAL_HOME || path.join(process.env.HOME, ".jev-social"),
+        log: (line) => console.error(line),
+      });
+      for (const error of day.errors) console.error(`  ! ${error}`);
+      console.log(`shop watch: ${day.accounts.length}/${accounts.length} accounts, ${day.accounts.reduce((n, a) => n + a.outliers.length, 0)} outliers${day.partial ? ", PARTIAL (stopped)" : ""}`);
+      console.log(file);
+      if (day.partial) process.exitCode = 1;
+    } else if (sub !== "collect" || !niche) {
       console.error("Usage: jev-social shop collect --niche <slug> [--dry-run]");
       process.exitCode = 1;
     } else if (!deck.shop) {
@@ -459,6 +476,8 @@ function parseArgs(args) {
     ["--hashtags", "hashtags"],
     ["--max", "max"],
     ["--cap", "cap"],
+    ["--accounts", "accounts"],
+    ["--days", "days"],
     ["--q", "q"],
     ["--types", "types"],
     ["--sim", "sim"],
